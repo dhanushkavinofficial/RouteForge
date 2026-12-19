@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Build graphs, find optimal routes and compare pathfinding algorithms.">
+    <meta name="theme-color" content="#101720">
+    <title>RouteForge — Graph workspace</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/styles.css">
+    <script defer src="js/app.js"></script>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="./" aria-label="RouteForge home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 24 16 7l9 17M7 24h18"/><circle cx="7" cy="24" r="3"/><circle cx="16" cy="7" r="3"/><circle cx="25" cy="24" r="3"/></svg>
+        Route<span>Forge</span>
+    </a>
+    <span class="header-note">Pathfinding workspace</span>
+    <div class="server-state" id="serverState" aria-live="polite"><span></span> Ready to solve</div>
+</header>
+<main class="shell">
+    <div class="page-heading">
+        <div><p class="eyebrow">GRAPH LAB</p><h1>Build a route. Find the best path.</h1>
+            <p class="subtitle">Design your own network and watch Java search it.</p></div>
+        <button class="button secondary" id="resetDemo" type="button">Load sample graph</button>
+    </div>
+    <div class="workspace">
+        <section class="panel graph-panel" aria-labelledby="graphHeading">
+            <div class="panel-heading">
+                <div><h2 id="graphHeading">Graph workspace</h2><p id="graphStats">0 nodes · 0 edges</p></div>
+                <button class="button secondary small" id="clearGraph" type="button">Clear graph</button>
+            </div>
+            <div class="tools" role="group" aria-label="Graph canvas tools">
+                <button type="button" class="tool active" data-mode="select" aria-pressed="true">Select / move</button>
+                <button type="button" class="tool" data-mode="node" aria-pressed="false">+ Node</button>
+                <button type="button" class="tool" data-mode="edge" aria-pressed="false">+ Edge</button>
+                <div class="weight-control">
+                    <label class="weight-label" for="canvasWeight">Weight</label>
+                    <input id="canvasWeight" type="number" min="0" max="1000000" step="1" value="1">
+                </div>
+            </div>
+            <div class="canvas-wrap">
+                <canvas id="graphCanvas" width="900" height="540" aria-label="Interactive graph. Use the graph editor controls below for keyboard access.">Use the graph editor controls to build a graph.</canvas>
+                <p class="canvas-help" id="canvasHelp">Drag a node to reposition it.</p>
+            </div>
+            <div class="legend"><span><i class="dot start-dot"></i> Source</span><span><i class="dot target-dot"></i> Target</span><span><i class="dot visited-dot"></i> Visited</span><span><i class="dot route-dot"></i> Path</span></div>
+        </section>
+        <aside class="panel controls" aria-labelledby="solveHeading">
+            <div class="panel-heading"><div><h2 id="solveHeading">Path finder</h2><p>Choose endpoints and algorithm.</p></div></div>
+            <div class="control-content">
+                <div class="field"><label for="source">Source node</label><select id="source"></select></div>
+                <div class="field"><label for="target">Target node</label><select id="target"></select></div>
+                <div class="field"><label for="algorithm">Algorithm</label>
+                    <select id="algorithm"><option value="DIJKSTRA">Dijkstra · minimum cost</option><option value="BFS">BFS · minimum hops</option></select>
+                    <small id="algorithmHint">Finds the least total weight on non-negative edges.</small>
+                </div>
+                <label class="check"><input id="directed" type="checkbox"> Directed edges</label>
+                <button class="button primary full" id="solve" type="button">Find path</button>
+                <button class="button secondary full" id="compare" type="button">Compare both algorithms</button>
+                <p class="status" id="status" role="status" aria-live="polite">Ready. Try the sample graph.</p>
+                <div class="metrics" id="metrics" hidden>
+                    <div class="metric"><span>Total cost</span><strong id="cost">—</strong></div>
+                    <div class="metric"><span>Hops</span><strong id="hops">—</strong></div>
+                    <div class="metric"><span>Visited</span><strong id="visited">—</strong></div>
+                </div>
+                <div id="result" class="result" hidden>
+                    <h3 id="resultTitle">Route</h3><p id="pathText"></p>
+                    <div class="result-actions"><button class="button secondary small" id="replay" type="button">Replay search</button><button class="button secondary small" id="showOther" type="button" hidden>Show BFS</button></div>
+                    <details><summary>Visit order</summary><p id="visitText" class="visit-order"></p></details>
+                </div>
+            </div>
+        </aside>
+        <section class="panel edit-panel" aria-labelledby="editorHeading">
+            <div class="panel-heading"><div><h2 id="editorHeading">Network editor</h2><p>Add and remove connections without using the canvas.</p></div></div>
+            <div class="editor-grid">
+                <form id="nodeForm">
+                    <h3>Nodes</h3><div class="inline"><input id="nodeName" maxlength="24" placeholder="Node ID (optional)" aria-label="Node ID"><button class="button secondary" type="submit">Add node</button></div>
+                    <div id="nodeList" class="items" aria-label="Nodes"></div>
+                </form>
+                <form id="edgeForm">
+                    <h3>Connections</h3>
+                    <div class="edge-fields"><label>From<select id="edgeFrom"></select></label><label>To<select id="edgeTo"></select></label><label>Weight<input id="edgeWeight" type="number" min="0" max="1000000" step="1" value="1" required></label></div>
+                    <button class="button secondary full" type="submit">Add connection</button>
+                    <div id="edgeList" class="items" aria-label="Connections"></div>
+                </form>
+            </div>
+        </section>
+        <section class="panel comparison-panel" aria-labelledby="comparisonHeading">
+            <div class="panel-heading"><div><h2 id="comparisonHeading">Algorithm comparison</h2><p>Same network. Different optimization goals.</p></div></div>
+            <div class="comparison-content" id="comparisonContent">
+                <div class="compare-empty"><div class="compare-icon" aria-hidden="true">↔</div><p>Run a comparison to see cost, hops, visited nodes and both paths.</p></div>
+            </div>
+        </section>
+    </div>
+    <footer>RouteForge · Java 21 / Spring Boot · Stateless graph calculations</footer>
+</main>
+</body>
+</html>

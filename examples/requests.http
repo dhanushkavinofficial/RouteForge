@@ -1,0 +1,59 @@
+@baseUrl = http://localhost:8080
+
+### API 1 - find the minimum-weight route (Dijkstra)
+POST {{baseUrl}}/api/v1/paths/solve
+Content-Type: application/json
+
+{
+  "graph": {
+    "directed": false,
+    "nodes": ["A", "B", "C"],
+    "edges": [
+      {"from": "A", "to": "B", "weight": 2},
+      {"from": "B", "to": "C", "weight": 2},
+      {"from": "A", "to": "C", "weight": 9}
+    ]
+  },
+  "source": "A",
+  "target": "C",
+  "algorithm": "DIJKSTRA"
+}
+
+### API 2 - compare Dijkstra with BFS
+POST {{baseUrl}}/api/v1/paths/compare
+Content-Type: application/json
+
+{
+  "graph": {
+    "directed": false,
+    "nodes": ["A", "B", "C"],
+    "edges": [
+      {"from": "A", "to": "B", "weight": 2},
+      {"from": "B", "to": "C", "weight": 2},
+      {"from": "A", "to": "C", "weight": 9}
+    ]
+  },
+  "source": "A",
+  "target": "C"
+}
+
+### Directed graph with an unreachable target (HTTP 200)
+POST {{baseUrl}}/api/v1/paths/solve
+Content-Type: application/json
+
+{
+  "graph": {"directed": true, "nodes": ["A", "B"], "edges": [{"from":"A","to":"B","weight":1}]},
+  "source": "B",
+  "target": "A",
+  "algorithm": "BFS"
+}
+
+### Invalid negative weight (HTTP 400)
+POST {{baseUrl}}/api/v1/paths/compare
+Content-Type: application/json
+
+{
+  "graph": {"directed": false, "nodes": ["A", "B"], "edges": [{"from":"A","to":"B","weight":-1}]},
+  "source": "A",
+  "target": "B"
+}
